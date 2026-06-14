@@ -1,0 +1,299 @@
+/* ================================================================
+   style.css — E-SafetyLog K3 | Pemrograman Web Semester 4
+   ================================================================ */
+
+/* === 1. Root Variables === */
+:root {
+  --merah:      #c0392b;
+  --merah2:     #e74c3c;
+  --merah-lt:   #fdecea;
+  --navy:       #1a2535;
+  --navy2:      #243044;
+  --hijau:      #27ae60;
+  --kuning:     #e67e22;
+  --bg:         #eef2f7;
+  --putih:      #ffffff;
+  --border:     #dce3ed;
+  --abu:        #6b7a99;
+  --radius:     10px;
+  --shadow:     0 2px 12px rgba(0,0,0,.08);
+  --shadow-lg:  0 8px 28px rgba(0,0,0,.14);
+}
+
+/* === 2. Base === */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* === 3. Navbar === */
+.navbar-safetylog {
+  background: var(--navy) !important;
+  padding: 13px 0;
+  box-shadow: 0 2px 14px rgba(0,0,0,.3);
+  position: sticky; top: 0; z-index: 100;
+}
+.navbar-brand-logo {
+  font-size: 1.08rem; font-weight: 800;
+  color: #fff !important; letter-spacing: .3px;
+}
+.badge-role {
+  background: var(--merah2) !important;
+  font-size: .72rem; font-weight: 700;
+  padding: 4px 13px; border-radius: 20px;
+}
+
+/* === 4. Statistik === */
+.stat-card {
+  background: var(--putih);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  text-align: center;
+  transition: transform .15s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card .angka {
+  font-size: 1.9rem; font-weight: 800;
+  line-height: 1; color: var(--merah2);
+}
+.stat-card .label {
+  font-size: .72rem; color: var(--abu);
+  margin-top: 4px; text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+/* === 5. Cards === */
+.card-custom {
+  background: var(--putih);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-header-section {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700; font-size: .93rem;
+  background: #f8fafc;
+}
+.video-container { border-radius: 8px; overflow: hidden; }
+.alert-procedure {
+  background: #fffbeb;
+  border-left: 4px solid var(--kuning);
+  border-radius: 8px; padding: 12px 14px;
+}
+
+/* === 6. Tombol === */
+.btn-danger-safetylog {
+  background: linear-gradient(135deg, var(--merah2), var(--merah));
+  color: #fff; border: none; border-radius: 8px;
+  font-weight: 700; padding: 10px 22px;
+  transition: transform .15s, box-shadow .15s;
+  font-size: .88rem; cursor: pointer;
+}
+.btn-danger-safetylog:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(231,76,60,.35);
+  color: #fff;
+}
+.btn-import {
+  background: var(--navy2); color: #fff; border: none;
+  border-radius: 8px; font-weight: 600; padding: 10px 20px;
+  font-size: .88rem; cursor: pointer; transition: background .15s;
+}
+.btn-import:hover { background: var(--navy); color: #fff; }
+
+/* Tombol aksi tabel */
+.btn-action-view {
+  background: #eff6ff; color: #1d4ed8;
+  border: 1px solid #bfdbfe; border-radius: 5px;
+  font-size: .75rem; font-weight: 700;
+  padding: 4px 9px; cursor: pointer; transition: opacity .15s;
+}
+.btn-action-status {
+  background: #f0fdf4; color: #15803d;
+  border: 1px solid #bbf7d0; border-radius: 5px;
+  font-size: .75rem; font-weight: 700;
+  padding: 4px 9px; cursor: pointer;
+}
+.btn-action-delete {
+  background: #fff1f2; color: #be123c;
+  border: 1px solid #fecdd3; border-radius: 5px;
+  font-size: .75rem; font-weight: 700;
+  padding: 4px 9px; cursor: pointer;
+}
+.btn-action-view:hover   { background: #dbeafe; }
+.btn-action-status:hover { background: #dcfce7; }
+.btn-action-delete:hover { background: #ffe4e6; }
+
+/* === 7. Badge Level & Status === */
+.badge-level {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 20px; font-size: .73rem; font-weight: 700;
+}
+.badge-high   { background: #fee2e2; color: #9b1c1c; border: 1px solid #fca5a5; }
+.badge-medium { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.badge-low    { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+
+.badge-status {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 20px; font-size: .73rem; font-weight: 700;
+}
+.badge-status-investigasi { background: #fef9c3; color: #713f12; border: 1px solid #fde047; }
+.badge-status-selesai     { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+.badge-status-ditutup     { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+.kode-laporan { font-family: monospace; font-weight: 700; color: var(--merah2); font-size: .82rem; }
+
+/* === 8. Form === */
+.font-label {
+  display: block; font-weight: 600;
+  font-size: .8rem; color: var(--abu); margin-bottom: 5px;
+}
+.font-label .req { color: var(--merah2); }
+.form-control-safety, .form-select-safety {
+  border: 1.5px solid var(--border);
+  border-radius: 7px; padding: 8px 11px;
+  font-size: .88rem; font-family: inherit;
+  width: 100%; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  background: #fff; color: var(--navy);
+}
+.form-control-safety:focus, .form-select-safety:focus {
+  border-color: var(--merah2);
+  box-shadow: 0 0 0 3px rgba(231,76,60,.13);
+}
+textarea.form-control-safety { resize: vertical; min-height: 80px; }
+
+/* Zona upload foto */
+.foto-dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 8px; padding: 14px 16px;
+  background: #f8fafc; cursor: pointer;
+  transition: border-color .15s, background .15s;
+  text-align: center;
+}
+.foto-dropzone:hover, .foto-dropzone.drag-over {
+  border-color: var(--merah2); background: var(--merah-lt);
+}
+.foto-dropzone input[type=file] { display: none; }
+.foto-preview-wrap {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+}
+.foto-thumb {
+  position: relative; width: 72px; height: 72px;
+}
+.foto-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: 7px; border: 2px solid var(--border);
+  display: block;
+}
+.foto-thumb .hapus-foto {
+  position: absolute; top: -5px; right: -5px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--merah2); color: #fff;
+  font-size: 10px; font-weight: 700;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+
+/* === 9. Canvas TTD === */
+.signature-section {
+  background: #fff8f8; border: 1.5px solid #fca5a5;
+  border-radius: 9px; padding: 14px;
+}
+.signature-section h6 {
+  font-size: .88rem; font-weight: 700;
+  color: var(--merah2); margin-bottom: 3px;
+}
+.signature-section p { font-size: .76rem; color: var(--abu); margin-bottom: 10px; }
+.canvas-wrapper {
+  border: 2px dashed #fca5a5; border-radius: 8px;
+  background: #fff; overflow: hidden; cursor: crosshair;
+  margin-bottom: 8px;
+}
+#canvasSafety {
+  display: block; width: 100%; height: 155px; touch-action: none;
+}
+.canvas-wrapper.error-ttd { border-color: var(--merah2) !important; }
+
+/* === 10. DataTables === */
+#tableSafety thead th {
+  font-size: .76rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .4px;
+  color: var(--abu); background: #f8fafc;
+}
+#tableSafety tbody tr:hover { background: #fffde7 !important; }
+#tableSafety td { vertical-align: middle; font-size: .86rem; }
+.dt-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+/* === 11. Modal === */
+.modal-header-danger {
+  background: linear-gradient(135deg, var(--merah2), var(--merah));
+  border-radius: .375rem .375rem 0 0;
+}
+.modal-header-dark { background: var(--navy); border-radius: .375rem .375rem 0 0; }
+.modal-header-warning { background: #fffbeb; border-bottom: 2px solid var(--kuning); }
+.detail-info-block {
+  background: #f8fafc; border: 1px solid var(--border);
+  border-radius: 8px; padding: 13px 15px;
+}
+.detail-info-block p { margin-bottom: 5px; font-size: .87rem; }
+
+/* Foto grid di detail */
+.foto-detail-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.foto-detail-grid img {
+  width: 90px; height: 90px; object-fit: cover;
+  border-radius: 7px; border: 2px solid var(--border);
+  cursor: pointer; transition: transform .15s;
+}
+.foto-detail-grid img:hover { transform: scale(1.07); }
+
+/* Lightbox */
+#lightboxOverlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.88); z-index: 9999;
+  align-items: center; justify-content: center; cursor: pointer;
+}
+#lightboxOverlay.aktif { display: flex; }
+#lightboxOverlay img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+
+/* === 12. Toast === */
+.toast-fixed-top {
+  position: fixed; top: 18px; left: 50%;
+  transform: translateX(-50%); z-index: 1080;
+  width: 92%; max-width: 450px;
+}
+.toast-safetylog {
+  background: var(--navy); color: #fff;
+  border-radius: 10px; border-left: 5px solid var(--hijau) !important;
+  box-shadow: var(--shadow-lg); font-size: .87rem;
+}
+
+/* === 13. Loading Overlay === */
+#loadingOverlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(255,255,255,.65); z-index: 5000;
+  align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+}
+#loadingOverlay.aktif { display: flex; }
+.spinner-ring {
+  width: 40px; height: 40px;
+  border: 4px solid #e2e8f0; border-top-color: var(--merah2);
+  border-radius: 50%; animation: putar .7s linear infinite;
+}
+@keyframes putar { to { transform: rotate(360deg); } }
+
+/* === 14. Responsive === */
+@media (max-width: 576px) {
+  .btn-danger-safetylog, .btn-import { width: 100%; margin-bottom: 6px; }
+  #tableSafety { font-size: .8rem; }
+}

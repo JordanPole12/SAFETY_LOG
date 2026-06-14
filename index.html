@@ -1,0 +1,419 @@
+<?php
+// ================================================================
+// index.php — Dashboard E-SafetyLog K3 (dengan proteksi login)
+// ================================================================
+require_once 'auth.php';        // ← redirect ke login.php jika belum login
+$user = currentUser();
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-SafetyLog | Sistem Pelaporan Insiden K3</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<style>
+/* Logout button di navbar */
+.btn-logout {
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 7px;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background .15s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-logout:hover {
+  background: rgba(231,76,60,.7);
+  border-color: transparent;
+  color: #fff;
+}
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.user-avatar {
+  width: 30px; height: 30px;
+  background: rgba(255,255,255,.18);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 800; color: #fff;
+  flex-shrink: 0;
+}
+.user-nama {
+  font-size: .82rem;
+  color: rgba(255,255,255,.85);
+  font-weight: 600;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>
+</head>
+<body>
+
+<!-- Audio sirine -->
+<audio id="audioAlert" src="https://assets.mixkit.co/active_storage/sfx/951/951-84.wav" preload="none"></audio>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay">
+  <div class="spinner-ring"></div>
+  <small class="text-muted">Memproses...</small>
+</div>
+
+<!-- Lightbox -->
+<div id="lightboxOverlay"><img id="lightboxImg" src="" alt=""></div>
+
+<!-- Toast -->
+<div class="toast-fixed-top">
+  <div id="toastSafetylog" class="toast toast-safetylog align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="pesanToast"></div>
+      <button type="button" class="btn-close btn-close-white m-auto me-2" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav class="navbar navbar-safetylog mb-4">
+  <div class="container d-flex align-items-center justify-content-between gap-2">
+
+    <!-- Kiri: Logo -->
+    <span class="navbar-brand-logo">🛡️ E-SAFETYLOG K3</span>
+
+    <!-- Kanan: Info user + tombol logout -->
+    <div class="user-info">
+      <small class="text-white-50 d-none d-md-inline" id="tglHariIni"></small>
+      <span class="badge badge-role text-white">
+        <?= htmlspecialchars(ucfirst($user['role'])) ?>
+      </span>
+      <div class="user-avatar" title="<?= htmlspecialchars($user['nama']) ?>">
+        <?= strtoupper(substr($user['nama'], 0, 1)) ?>
+      </div>
+      <span class="user-nama d-none d-sm-inline"><?= htmlspecialchars($user['nama']) ?></span>
+      <a href="logout.php" class="btn-logout" onclick="return confirm('Yakin ingin keluar?')">
+        🔓 Logout
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+<div class="container pb-5">
+
+<!-- ============================================================
+     STATISTIK
+     ============================================================ -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="angka" id="stat-total">—</div>
+      <div class="label">Total Laporan</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="angka" style="color:#d97706" id="stat-inv">—</div>
+      <div class="label">Diinvestigasi</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="angka" style="color:#27ae60" id="stat-selesai">—</div>
+      <div class="label">Selesai</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="angka" style="color:#9b1c1c" id="stat-high">—</div>
+      <div class="label">Kategori High</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIDEO SOP + PANEL KETENTUAN
+     ============================================================ -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card-custom h-100 p-3">
+      <h5 class="fw-bold text-danger mb-3">🎬 SOP Evakuasi & Prosedur Laporan</h5>
+      <div class="ratio ratio-16x9 video-container">
+        <video controls poster="https://images.unsplash.com/photo-1581092921461-eab62e97a780?q=80&w=600">
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+          Browser Anda tidak mendukung video.
+        </video>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5 d-flex flex-column gap-3">
+    <div class="card-custom flex-fill p-3">
+      <h5 class="fw-bold mb-2">📋 Ketentuan Pelaporan</h5>
+      <div class="alert-procedure">
+        <p class="small mb-2">Setiap insiden <strong>wajib dilaporkan</strong> dengan melampirkan:</p>
+        <ul class="small mb-0 ps-3">
+          <li>Foto bukti kejadian (multi-file, maks 5 MB/foto)</li>
+          <li>Kronologi kejadian yang jelas dan rinci</li>
+          <li>Tanda tangan digital pelapor sebagai bukti sah</li>
+        </ul>
+      </div>
+    </div>
+    <button class="btn-danger-safetylog w-100 py-3" data-bs-toggle="modal" data-bs-target="#modalLapor">
+      🚨 Lapor Insiden Baru
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     TABEL LOG INVESTIGASI
+     ============================================================ -->
+<div class="card-custom">
+  <div class="card-header-section d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span>📁 Log Data Investigasi Insiden K3</span>
+    <div class="d-flex gap-2">
+      <a href="export_excel.php" class="btn-export-excel" target="_blank" title="Download file Excel (.xls)">
+        📊 Export Excel
+      </a>
+      <a href="export_pdf.php" class="btn-export-pdf" target="_blank" title="Buka preview PDF → Ctrl+P untuk simpan">
+        📄 Export PDF
+      </a>
+    </div>
+  </div>
+  <div class="p-3">
+    <div class="table-responsive">
+      <table id="tableSafety" class="table table-hover table-bordered w-100 align-middle">
+        <thead>
+          <tr>
+            <th>Kode Kasus</th>
+            <th>Nama Korban</th>
+            <th>Pelapor / NIM</th>
+            <th>Lokasi TKP</th>
+            <th>Tgl Kejadian</th>
+            <th>Kategori</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+
+<!-- ============================================================
+     MODAL 1 — FORM LAPORAN BARU (CREATE)
+     ============================================================ -->
+<div class="modal fade" id="modalLapor" tabindex="-1" aria-hidden="true">
+<div class="modal-dialog modal-lg modal-dialog-scrollable">
+<form id="formSafety" class="modal-content" enctype="multipart/form-data">
+
+  <div class="modal-header modal-header-danger text-white border-0">
+    <h5 class="modal-title fw-bold">📝 Formulir Laporan Kecelakaan Kerja</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+  </div>
+
+  <div class="modal-body p-4">
+
+    <!-- Identitas Pelapor -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold text-muted mb-3 border-bottom pb-2">👤 Identitas Pelapor</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="font-label">Nama Lengkap Pelapor <span class="req">*</span></label>
+            <input type="text" name="nama_pelapor" class="form-control-safety" required
+              placeholder="Nama lengkap Anda"
+              value="<?= htmlspecialchars($user['nama']) ?>">
+          </div>
+          <div class="col-md-6">
+            <label class="font-label">NIM / NIP <span class="req">*</span></label>
+            <input type="text" name="nim_nip" class="form-control-safety" required placeholder="Contoh: 22410001">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Insiden -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold text-muted mb-3 border-bottom pb-2">🚨 Data Insiden</h6>
+        <div class="row g-3">
+          <div class="col-md-12">
+            <label class="font-label">Nama Korban / Pekerja <span class="req">*</span></label>
+            <input type="text" name="nama_korban" class="form-control-safety" required placeholder="Nama lengkap korban">
+          </div>
+          <div class="col-md-8">
+            <label class="font-label">Lokasi TKP Spesifik <span class="req">*</span></label>
+            <input type="text" name="lokasi_kejadian" class="form-control-safety" required placeholder="Contoh: Gudang Bahan Kimia Lt. 2">
+          </div>
+          <div class="col-md-4">
+            <label class="font-label">Kategori Risiko <span class="req">*</span></label>
+            <select name="tingkat_keparahan" class="form-select-safety" required>
+              <option value="" disabled selected>-- Pilih --</option>
+              <option value="Low">🟢 Low — P3K</option>
+              <option value="Medium">🟡 Medium — Medis</option>
+              <option value="High">🔴 High — Kritis</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="font-label">Tanggal Kejadian <span class="req">*</span></label>
+            <input type="date" name="tanggal_kejadian" class="form-control-safety" required>
+          </div>
+          <div class="col-md-6">
+            <label class="font-label">Waktu Kejadian <span class="req">*</span></label>
+            <input type="time" name="waktu_kejadian" class="form-control-safety" required>
+          </div>
+          <div class="col-md-12">
+            <label class="font-label">Kronologi Lengkap Kejadian <span class="req">*</span></label>
+            <textarea name="kronologi" class="form-control-safety" rows="3" required
+              placeholder="Jelaskan secara rinci bagaimana insiden ini terjadi..."></textarea>
+          </div>
+          <div class="col-md-12">
+            <label class="font-label">Tindakan Pertolongan Pertama <span class="req">*</span></label>
+            <textarea name="tindakan_awal" class="form-control-safety" rows="2" required
+              placeholder="Apa yang sudah dilakukan segera setelah insiden terjadi?"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Foto Bukti -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold text-muted mb-3 border-bottom pb-2">📎 Foto Bukti Kejadian <small class="fw-normal">(wajib, bisa lebih dari 1)</small></h6>
+        <input type="file" id="inp_files" name="foto_bukti[]" accept="image/*" multiple style="display:none">
+        <div class="foto-dropzone" id="fotoDropzone">
+          <p id="fotoDropHint" class="text-muted small mb-0">
+            🖼️ Klik atau <strong>drag & drop</strong> foto ke sini<br>
+            <span style="font-size:.75rem">JPG, PNG, WEBP · Maks 5 MB per file</span>
+          </p>
+          <div class="foto-preview-wrap" id="fotoPrevWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tanda Tangan Digital -->
+    <div class="signature-section">
+      <h6>✍️ Tanda Tangan Digital Pelapor</h6>
+      <p>Goreskan tanda tangan Anda di bawah ini. <strong>Wajib diisi</strong> sebelum laporan dapat dikirim.</p>
+      <div class="canvas-wrapper mb-2">
+        <canvas id="canvasSafety"></canvas>
+      </div>
+      <input type="hidden" id="ttd_hidden" name="ttd_korban">
+      <button type="button" class="btn btn-sm btn-outline-danger" id="btn_clear_canvas">🔄 Bersihkan</button>
+    </div>
+
+  </div><!-- /modal-body -->
+
+  <div class="modal-footer bg-white">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batalkan</button>
+    <button type="submit" class="btn btn-success fw-bold px-4" id="btnKirimLaporan">
+      🚀 Kirim Laporan Sekarang
+    </button>
+  </div>
+
+</form>
+</div>
+</div>
+
+
+<!-- ============================================================
+     MODAL 2 — DETAIL KASUS (READ)
+     ============================================================ -->
+<div class="modal fade" id="modalDetailKasus" tabindex="-1" aria-hidden="true">
+<div class="modal-dialog modal-md modal-dialog-scrollable">
+  <div class="modal-content">
+    <div class="modal-header modal-header-dark text-white border-0">
+      <h5 class="modal-title fw-bold">🔍 Detail Berkas Investigasi</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body p-4" id="isiDetailKasus">
+      <div class="text-center py-4 text-muted">Memuat data...</div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ============================================================
+     MODAL 3 — UBAH STATUS (UPDATE)
+     ============================================================ -->
+<div class="modal fade" id="modalUbahStatus" tabindex="-1" aria-hidden="true" style="z-index:1060">
+<div class="modal-dialog modal-dialog-centered modal-sm">
+  <div class="modal-content">
+    <div class="modal-header modal-header-warning border-0">
+      <h5 class="modal-title fw-bold">🔄 Ubah Status Laporan</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body p-4">
+      <label class="font-label mb-2">Status baru:</label>
+      <select id="selectStatusBaru" class="form-select-safety">
+        <option value="Sedang Diinvestigasi">🔍 Sedang Diinvestigasi</option>
+        <option value="Selesai Ditangani">✅ Selesai Ditangani</option>
+        <option value="Ditutup">🔒 Ditutup</option>
+      </select>
+    </div>
+    <div class="modal-footer border-0 bg-light">
+      <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+      <button class="btn btn-success btn-sm fw-bold" id="btnSimpanStatus">Simpan</button>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ============================================================
+     MODAL 4 — KONFIRMASI HAPUS (DELETE)
+     ============================================================ -->
+<div class="modal fade" id="modalKonfirmasiHapus" tabindex="-1" aria-hidden="true" style="z-index:1060">
+<div class="modal-dialog modal-dialog-centered modal-sm">
+  <div class="modal-content">
+    <div class="modal-header bg-danger text-white border-0">
+      <h5 class="modal-title fw-bold">🗑️ Konfirmasi Hapus</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body p-4">
+      <p class="mb-1">Apakah Anda yakin ingin <strong class="text-danger">menghapus permanen</strong> laporan ini?</p>
+      <small class="text-muted">Data, foto, dan tanda tangan tidak dapat dipulihkan.</small>
+    </div>
+    <div class="modal-footer border-0 bg-light">
+      <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+      <button class="btn btn-danger btn-sm fw-bold" id="btnKonfirmasiHapus">Ya, Hapus Sekarang</button>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+<!-- Export ditangani server-side: export_excel.php & export_pdf.php -->
+<script>
+  document.getElementById('tglHariIni').textContent =
+    new Date().toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+</script>
+<script src="app.js"></script>
+
+</body>
+</html>
